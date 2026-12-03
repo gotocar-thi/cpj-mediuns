@@ -481,7 +481,7 @@ body.deslogado header.top{min-height:0;padding-bottom:0}
 .st .grp-h{align-items:center}.st .grp-h h2{flex:1 1 auto;margin:0}
 .st .grp-h select{width:auto;flex:none;font:inherit;font-size:.9rem;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
 .st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 18px;margin-top:8px}
-.st-ausencias{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;min-width:0}
+.st-ausencias{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px;min-width:0}
 .st-ausencias .st-bloco{min-width:0}
 .st-ausencias .st-lista{grid-template-columns:minmax(0,1fr)}
 .st-ausencias .st-lista li{grid-template-columns:20px minmax(0,1fr) auto;gap:2px 5px;font-size:.84rem}

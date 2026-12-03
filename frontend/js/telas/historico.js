@@ -149,7 +149,7 @@ function cardEstatisticas(todas, ps) {
       if (st === 'a') a++;
       if (st === 'f') f++;
     });
-    return { p, pres, a, f, base };
+    return { p, pres, a, f, fa: a + f, base };
   });
   // Tocar no nome mostra gira a gira o que contou para a pessoa (para conferir uma falta, por exemplo).
   const ROT = ROT_PRESENCA;
@@ -190,6 +190,18 @@ function cardEstatisticas(todas, ps) {
   const presentes = porPessoa.filter((x) => x.pres).sort((a, b) => b.pres - a.pres || a.p.nome.localeCompare(b.p.nome));
   const faltas = porPessoa.filter((x) => x.f).sort((a, b) => b.f - a.f || a.p.nome.localeCompare(b.p.nome));
   const ausencias = porPessoa.filter((x) => x.a).sort((a, b) => b.a - a.a || a.p.nome.localeCompare(b.p.nome));
+  const faltasAusencias = porPessoa.filter((x) => x.fa).sort((a, b) => b.fa - a.fa || a.p.nome.localeCompare(b.p.nome));
+
+  // Giras com mais presença da corrente (contagem de presentes na gira, com a corrente da gira como base).
+  const girasPres = gs.map((g) => ({ g, ...presencaGira(ps, g) })).filter((x) => x.base)
+    .sort((a, b) => b.pres - a.pres || b.pct - a.pct || b.g.data.localeCompare(a.g.data));
+  const maxPres = girasPres[0]?.pres || 0;   // as barras comparam com a gira de mais presentes
+  const verGirasPres = girasPres.slice(0, mais.girasPres ? girasPres.length : 5);
+  const blocoGirasPres = `<div class="st-bloco"><h3>Giras com mais presença da corrente</h3>
+      ${girasPres.length ? `<ol class="st-lista">${verGirasPres.map((x, i) => `<li>${pos(i)}<span class="st-nome"><span class="hi-gira">${esc(nomeEntidadeGira(x.g) || 'Gira')}</span></span>${barra(x.pres, maxPres, 'acc', false)}<span class="st-num"><b>${x.pres}</b> de ${x.base}</span>
+          <span class="st-det">${dShort(x.g.data)} · ${x.pct}% de presença</span></li>`).join('')}</ol>
+        ${girasPres.length > 5 ? `<button class="btn link small" data-act="stmais" data-k="girasPres">${mais.girasPres ? 'Ver menos' : `Ver mais (${girasPres.length})`}</button>` : ''}`
+        : '<p class="muted" style="margin:0;font-size:.88rem">Nenhuma gira com presença registrada.</p>'}</div>`;
 
   // Top 5 giras com mais atendidos.
   const giraComAt = gs.filter((g) => g.atendimentos && somaAt(g.atendimentos) > 0);
@@ -225,9 +237,11 @@ function cardEstatisticas(todas, ps) {
     </div>
     <div class="st-grid">
       ${ranking('pres', 'Mais presentes', corBarraPresenca, presentes, (x) => `<b>${x.pres}</b> de ${x.base}`)}
+      ${blocoGirasPres}
       <div class="st-ausencias">
         ${ranking('f', 'Mais faltas', 'off', faltas, (x) => `<b>${x.f}</b>`)}
         ${ranking('a', 'Mais ausências', 'off', ausencias, (x) => `<b>${x.a}</b>`)}
+        ${ranking('fa', 'Faltas e ausências', 'off', faltasAusencias, (x) => `<b>${x.fa}</b>`)}
       </div>
       <div class="st-bloco"><h3>Giras com mais atendimentos</h3>
         ${comAt.length ? `<ol class="st-lista">${comAt.map((g, i) => `<li>${pos(i)}<span class="st-nome"><span class="hi-gira">${esc(nomeEntidadeGira(g) || 'Gira')}</span></span>${barra(somaAt(g.atendimentos), maxAt, 'acc')}<span class="st-num"><b>${somaAt(g.atendimentos)}</b></span>
